@@ -4494,3 +4494,15 @@ internal fun shouldAdvanceAfterPlaybackFailure(
         category = category,
         originalCategory = originalCategory,
     )
+val stereoWidenerProcessor = StereoWidenerAudioProcessor()
+
+DefaultAudioSink.Builder(context)
+    .setEnableFloatOutput(false)
+    .setAudioProcessors(
+        arrayOf(
+            existingEqualizerAudioProcessor,
+            stereoWidenerProcessor
+        )
+    )
+    .build()
+    
