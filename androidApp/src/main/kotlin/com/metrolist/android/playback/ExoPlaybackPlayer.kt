@@ -4830,3 +4830,4 @@ internal fun Throwable.media3PlaybackFailureCategory(): PlaybackFailureCategory 
 
             else -> PlaybackFailureClassifier.fromThrowable(this)
         }
+private val stereoWidener = StereoWidenerAudioProcessor(width = 1.35f)
