@@ -10,22 +10,15 @@ import kotlin.math.abs
 import kotlin.math.max
 
 @UnstableApi
-class StereoWidenerAudioProcessor : BaseAudioProcessor() {
+class StereoWidenerAudioProcessor(
+    width: Float = 1.35f,
+) : BaseAudioProcessor() {
 
     @Volatile
-    private var width: Float = 1.0f
-
-    @Volatile
-    private var enabled: Boolean = true
+    private var width: Float = width.coerceIn(1.0f, 2.0f)
 
     fun setWidth(newWidth: Float) {
         width = newWidth.coerceIn(1.0f, 2.0f)
-    }
-
-    fun getWidth(): Float = width
-
-    fun setEnabled(isEnabled: Boolean) {
-        enabled = isEnabled
     }
 
     override fun onConfigure(inputAudioFormat: AudioProcessor.AudioFormat): AudioProcessor.AudioFormat {
@@ -36,10 +29,7 @@ class StereoWidenerAudioProcessor : BaseAudioProcessor() {
     }
 
     override fun isActive(): Boolean {
-        return super.isActive() &&
-            enabled &&
-            inputAudioFormat.channelCount == 2 &&
-            width > 1.001f
+        return super.isActive() && inputAudioFormat.channelCount == 2 && width > 1.0f
     }
 
     override fun queueInput(inputBuffer: ByteBuffer) {
@@ -47,7 +37,7 @@ class StereoWidenerAudioProcessor : BaseAudioProcessor() {
         if (remaining == 0) return
 
         val w = width
-        if (!enabled || inputAudioFormat.channelCount != 2 || w <= 1.001f) {
+        if (inputAudioFormat.channelCount != 2 || w <= 1.0f) {
             val out = replaceOutputBuffer(remaining)
             out.put(inputBuffer)
             out.flip()
@@ -61,7 +51,6 @@ class StereoWidenerAudioProcessor : BaseAudioProcessor() {
         val out = replaceOutputBuffer(byteCount)
         val inShorts = inputBuffer.order(ByteOrder.nativeOrder()).asShortBuffer()
         val outShorts = out.order(ByteOrder.nativeOrder()).asShortBuffer()
-
         val widthD = w.toDouble()
 
         for (frame in 0 until frameCount) {
@@ -91,4 +80,3 @@ class StereoWidenerAudioProcessor : BaseAudioProcessor() {
         out.flip()
     }
 }
-
