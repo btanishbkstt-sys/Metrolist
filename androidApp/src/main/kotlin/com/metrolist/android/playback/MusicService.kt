@@ -4506,3 +4506,4 @@ DefaultAudioSink.Builder(context)
     )
     .build()
     
+private val stereoWidener = StereoWidenerAudioProcessor(width = 1.35f)
